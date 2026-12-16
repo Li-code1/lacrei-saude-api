@@ -189,7 +189,7 @@ Proposta de arquitetura para cobrança com **split de pagamento** (plataforma La
 - Erros encontrados, decisões e melhorias propostas: [`docs/DECISIONS.md`](docs/DECISIONS.md).
 
 ## Uso de IA e Refatoração
-> ⚠️ **Revise e ajuste esta seção com a sua experiência real antes de enviar** — o desafio avalia a honestidade desse relato.
+
 
 **Onde a IA foi usada:** o Claude (Anthropic) foi usado para gerar a estrutura inicial do projeto (apps, serializers, viewsets), os testes, o
 Dockerfile/Compose, os workflows do GitHub Actions e a primeira versão desta documentação. Nenhum segredo, credencial ou dado pessoal real foi enviado nos prompts.
