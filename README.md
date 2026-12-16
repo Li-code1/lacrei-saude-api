@@ -6,7 +6,7 @@ gerenciamento de consultas, desenvolvida para o **Desafio Técnico Back-end da L
 > Código é cuidado. 💙 Segurança, validação de dados e LGPD foram tratadas desde o início.
 
 ## Sumário
-1. [Stack](#stack) · 2. [Estrutura](#estrutura) · 3. [Setup local](#setup-local-poetry) · 4. [Docker](#setup-com-docker)
+1. [Stack](#stack) · 2. [Estrutura](#estrutura) · [Demonstração](#demonstração) · 3. [Setup local](#setup-local-poetry) · 4. [Docker](#setup-com-docker)
 5. [Autenticação](#autenticação) · 6. [Endpoints](#endpoints) · 7. [Segurança](#segurança) · 8. [Testes e cobertura](#testes-e-cobertura)
 9. [CI/CD](#cicd-github-actions) · 10. [Deploy](#deploy-staging-e-produção) · 11. [Rollback](#rollback) · 12. [Documentação da API](#documentação-da-api)
 13. [Asaas](#integração-com-o-asaas-bônus) · 14. [Justificativas técnicas](#justificativas-técnicas) · 15. [Uso de IA e Refatoração](#uso-de-ia-e-refatoração)
@@ -98,6 +98,27 @@ Consulta = `date` + `professional` (FK, `on_delete=PROTECT`).
 **Regras de negócio:** data da consulta no futuro; não há duas consultas da mesma pessoa profissional no mesmo
 horário; excluir profissional com consultas retorna `409` (preserva histórico).
 
+## Demonstração
+Prints reais da API rodando (Swagger em `/api/docs/`, GitHub Codespaces + Docker Compose + PostgreSQL). Tokens foram ocultados.
+
+**Criação de pessoa profissional — `POST /api/v1/professionals/` (201)**
+![POST profissionais](docs/img/swagger-post-profissional-201.png)
+
+**Edição — `PUT /api/v1/professionals/{id}/` (200)**
+![PUT profissionais](docs/img/swagger-put-profissional-200.png)
+
+**Criação de consulta vinculada ao profissional — `POST /api/v1/appointments/` (201)**
+![POST consultas](docs/img/swagger-post-consulta-201.png)
+
+**Busca de consultas pelo ID da pessoa profissional — `GET /api/v1/appointments/?professional_id=1` (200)**
+![Busca por professional_id](docs/img/swagger-busca-consultas-por-profissional.png)
+
+**Autenticação — token inválido retorna `401` em JSON**
+![Erro 401](docs/img/swagger-erro-401.png)
+
+**Pipeline CI/CD — lint, testes (PostgreSQL) com cobertura e build da imagem Docker (deploy opcional, pulado)**
+![GitHub Actions](docs/img/github-actions-ci.png)
+
 ## Segurança
 | Requisito | Implementação |
 |---|---|
@@ -168,6 +189,7 @@ Proposta de arquitetura para cobrança com **split de pagamento** (plataforma La
 - Erros encontrados, decisões e melhorias propostas: [`docs/DECISIONS.md`](docs/DECISIONS.md).
 
 ## Uso de IA e Refatoração
+> ⚠️ **Revise e ajuste esta seção com a sua experiência real antes de enviar** — o desafio avalia a honestidade desse relato.
 
 **Onde a IA foi usada:** o Claude (Anthropic) foi usado para gerar a estrutura inicial do projeto (apps, serializers, viewsets), os testes, o
 Dockerfile/Compose, os workflows do GitHub Actions e a primeira versão desta documentação. Nenhum segredo, credencial ou dado pessoal real foi enviado nos prompts.
@@ -179,7 +201,8 @@ Dockerfile/Compose, os workflows do GitHub Actions e a primeira versão desta do
 - *Dependências*: limites do tipo `^0.28` em pacotes 0.x impediam versões novas (`drf-spectacular`, `ruff`); relaxados para `>=`, com `poetry.lock` fixando as versões testadas.
 - *Lint*: linhas longas e imports fora de ordem; corrigidos com `ruff check --fix` e `ruff format`.
 - *Validação manual*: toda a suíte foi executada em SQLite e em PostgreSQL 16 real, além de um fluxo ponta a ponta com `curl` (login → criar profissional → criar consulta → buscar por `professional_id`).
-- *Não verificado pela IA*: o build da imagem Docker e a execução dos workflows no GitHub não puderam ser rodados no ambiente de geração; revise o primeiro run do Actions.
+- *Verificação no GitHub*: o build da imagem Docker e o pipeline do GitHub Actions não puderam ser executados no ambiente de geração; foram validados depois, no primeiro run (lint, testes em PostgreSQL com cobertura e build Docker, todos verdes) e testados manualmente no Codespaces.
+- *Erro `502` no Swagger (Codespaces)*: `/api/schema/` falhava atrás do proxy do Codespaces. A causa era o acento no título da API (`Saúde`), que o drf-spectacular usa no nome do arquivo do cabeçalho `Content-Disposition` (byte não-ASCII). A IA não previu isso; diagnostiquei pelo `curl -i` e refatorei o título para ASCII (`Lacrei Saude`), regenerando o `docs/openapi.yml`.
 
 ## Licença
 Projeto de avaliação técnica — uso educacional.

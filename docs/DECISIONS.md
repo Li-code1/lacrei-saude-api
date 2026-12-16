@@ -8,6 +8,7 @@
 | 3 | Erro no `spectacular --validate` | `APIView` sem serializer declarado (health) | `inline_serializer` |
 | 4 | Lint (E501/I001) | Linhas longas e imports desordenados | `ruff check --fix` + `ruff format` |
 | 5 | Teto de versão em dependências 0.x | `^0.28` = `<0.29` | Relaxado para `>=`; versões fixadas no `poetry.lock` |
+| 6 | `502` em `/api/schema/` no Codespaces | Acento no título da API vira byte não-ASCII no cabeçalho `Content-Disposition`; o proxy recusa | Título em ASCII (`Lacrei Saude`) em `SPECTACULAR_SETTINGS` |
 
 ## Decisões
 - **IDs numéricos** (`BigAutoField`): atende "busca por ID" de forma simples. Para exposição pública, trocar por UUID evita enumeração.
