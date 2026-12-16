@@ -1,0 +1,36 @@
+name: Rollback
+
+# Reimplanta uma imagem anterior (tag imutável = SHA do commit) sem rebuild.
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Ambiente"
+        required: true
+        type: choice
+        options: [staging, production]
+      image_tag:
+        description: "Tag da imagem estável anterior (ex.: SHA do último deploy saudável)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  rollback:
+    name: Rollback para ${{ inputs.image_tag }}
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    steps:
+      - name: Reimplantar imagem anterior (modelo)
+        run: |
+          echo "Reimplantando ghcr.io/${GITHUB_REPOSITORY,,}:${{ inputs.image_tag }} em ${{ inputs.environment }}"
+          # Exemplo AWS ECS (registrar task definition com a imagem anterior e atualizar o serviço):
+          # aws ecs update-service --cluster ${{ inputs.environment }} --service lacrei-api \
+          #   --task-definition lacrei-api:<revisão-anterior>
+      - name: Smoke test pós-rollback
+        if: vars.DEPLOY_ENABLED == 'true'
+        run: |
+          URL="${{ inputs.environment == 'production' && vars.PRODUCTION_URL || vars.STAGING_URL }}"
+          curl --fail --retry 10 --retry-delay 6 "$URL/api/v1/health/"

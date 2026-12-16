@@ -1,0 +1,16 @@
+.git
+.github
+.env
+.env.*
+!.env.example
+.venv
+venv
+__pycache__
+*.pyc
+db.sqlite3
+logs
+.coverage
+htmlcov
+.ruff_cache
+docs
+README.md
