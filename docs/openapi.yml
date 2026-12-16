@@ -1,6 +1,6 @@
 openapi: 3.0.3
 info:
-  title: Lacrei Saúde - API de Gerenciamento de Consultas
+  title: Lacrei Saude - API de Gerenciamento de Consultas
   version: 1.0.0
   description: API RESTful para cadastro de pessoas profissionais da saúde e gerenciamento
     de consultas. Autenticação via JWT (Bearer).

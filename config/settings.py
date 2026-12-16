@@ -146,7 +146,7 @@ SIMPLE_JWT = {
 }
 
 SPECTACULAR_SETTINGS = {
-    "TITLE": "Lacrei Saúde - API de Gerenciamento de Consultas",
+    "TITLE": "Lacrei Saude - API de Gerenciamento de Consultas",
     "DESCRIPTION": (
         "API RESTful para cadastro de pessoas profissionais da saúde e "
         "gerenciamento de consultas. Autenticação via JWT (Bearer)."
